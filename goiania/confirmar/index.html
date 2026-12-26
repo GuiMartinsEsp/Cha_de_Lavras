@@ -64,15 +64,19 @@
       </div>
       <p class="dica" id="dica-total">Só você</p>
     </div>
-    <button type="submit" class="enviar">📲 Confirmar</button>
+    <button type="submit" class="enviar" id="enviar">✅ Confirmar</button>
     <p class="erro" id="erro" role="alert"></p>
-    <p class="dica">Ao tocar em Confirmar, o WhatsApp abre com a mensagem pronta. É só apertar enviar.</p>
   </form>
+  <div class="card" id="ok" hidden style="text-align:center">
+    <h1 style="font-size:38px">Obrigado! 💕</h1>
+    <p id="ok-msg" style="font-size:18px;font-weight:700"></p>
+    <p class="dica">Sua resposta foi enviada. Se precisar mudar, é só responder de novo.</p>
+  </div>
   <a class="voltar" href="../">← Ver o convite</a>
 </main>
 <script>
 {
-  const NUMERO = '5562999539898', CIDADE = 'Goiânia';
+  const F = {"action": "https://docs.google.com/forms/d/e/1FAIpQLScdeBMrmIolr62TPc3kLOXqxh9nxvqt7T0FWOPzDc5UX7l1Dg/formResponse", "nome": "entry.1487437489", "vai": "entry.67474735", "total": "entry.306975093", "sim": "SIM", "nao": "NAO"};
   const $ = id => document.getElementById(id);
   let vem = null, total = 1;
   const pintar = () => {
@@ -92,10 +96,19 @@
     const nome = $('nome').value.trim();
     if (!nome) { $('erro').textContent = 'Escreva seu nome no item 1.'; $('nome').focus(); return; }
     if (!vem) { $('erro').textContent = 'Toque em "Sim, eu vou!" ou "Não vou poder".'; return; }
-    const msg = vem === 'sim'
-      ? `✅ Confirmo presença no chá da Elô em ${CIDADE}!\nNome: ${nome}\nTotal de pessoas: ${total}` + (total > 1 ? ` (eu + ${total - 1})` : '')
-      : `😢 Não vou poder ir ao chá da Elô em ${CIDADE}.\nNome: ${nome}\nMuito amor para vocês! 💕`;
-    location.href = 'https://wa.me/' + NUMERO + '?text=' + encodeURIComponent(msg);
+    const dados = new URLSearchParams();
+    dados.append(F.nome, nome);
+    dados.append(F.vai, vem === 'sim' ? F.sim : F.nao);
+    dados.append(F.total, vem === 'sim' ? String(total) : '0');
+    $('enviar').disabled = true; $('enviar').textContent = 'Enviando…';
+    // Google Forms não libera CORS: no-cors envia, mas a resposta fica opaca (sem como ler sucesso)
+    fetch(F.action, {method: 'POST', mode: 'no-cors', body: dados}).then(() => {
+      $('f').hidden = true; $('ok').hidden = false;
+      $('ok-msg').textContent = vem === 'sim' ? `Te esperamos, ${nome}! (${total} ${total === 1 ? 'pessoa' : 'pessoas'})` : `Que pena, ${nome}. Obrigado por avisar!`;
+    }).catch(() => {
+      $('enviar').disabled = false; $('enviar').textContent = '✅ Confirmar';
+      $('erro').textContent = 'Não conseguimos enviar. Confira a internet e toque em Confirmar de novo.';
+    });
   });
   pintar();
 }
