@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confirmar presença · Chá da Eloísa · Goiânia</title>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://guimartinsesp.github.io/Cha_de_Lavras/goiania/confirmar/">
+<meta property="og:title" content="Confirme sua presença · Chá de bebê da Eloísa · Goiânia">
+<meta property="og:description" content="03/01/2027 · Toque para confirmar e dizer quantas pessoas vêm">
+<meta property="og:image" content="https://guimartinsesp.github.io/Cha_de_Lavras/goiania/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#eac5bc">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Parisienne&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#eac5bc;--paper:#f3d9d1;--ink:#c9553e;--deep:#a8412d;--mono:"Courier Prime","Courier New",monospace;--script:"Parisienne",cursive}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--mono)}
+  main{max-width:460px;margin:0 auto;padding:24px 16px 40px}
+  h1{font-family:var(--script);font-weight:400;font-size:44px;line-height:1.05;text-align:center;margin:8px 0 4px}
+  .sub{text-align:center;margin:0 0 18px;font-weight:700}
+  .card{background:var(--paper);border:1.5px solid rgba(201,85,62,.45);border-radius:14px;padding:20px 18px}
+  label{display:block;font-weight:700;margin:0 0 8px;color:var(--deep)}
+  input[type=text]{width:100%;font:18px var(--mono);padding:14px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:#4a2018}
+  .grupo{margin-bottom:22px}
+  .opcoes{display:grid;gap:10px}
+  .opcoes button{font:700 18px var(--mono);min-height:60px;border-radius:14px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+  .opcoes button[aria-pressed=true]{background:var(--ink);color:var(--paper);box-shadow:0 4px 0 var(--deep)}
+  .contador{display:flex;align-items:center;justify-content:center;gap:16px}
+  .contador button{width:60px;height:60px;border-radius:50%;border:2px solid var(--ink);background:transparent;color:var(--ink);font:700 30px var(--mono);cursor:pointer}
+  .contador output{min-width:70px;text-align:center;font-size:40px;font-weight:700}
+  .dica{font-size:14px;text-align:center;margin:8px 0 0}
+  .enviar{width:100%;font:700 20px var(--mono);min-height:66px;border:0;border-radius:14px;background:var(--ink);color:var(--paper);box-shadow:0 4px 0 var(--deep);cursor:pointer}
+  .erro{color:var(--deep);font-weight:700;text-align:center;min-height:1.5em;margin:10px 0 0}
+  button:focus-visible,input:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+  .voltar{color:var(--ink);font-weight:700;display:block;text-align:center;margin-top:18px;font-size:15px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>Chá de bebê<br>da Eloísa</h1>
+  <p class="sub">Goiânia · 03/01/2027</p>
+  <form class="card" id="f" novalidate>
+    <div class="grupo">
+      <label for="nome">1. Seu nome</label>
+      <input type="text" id="nome" autocomplete="name" placeholder="Escreva seu nome aqui">
+    </div>
+    <div class="grupo">
+      <label>2. Você vem?</label>
+      <div class="opcoes">
+        <button type="button" data-v="sim" aria-pressed="false">✅ Sim, eu vou!</button>
+        <button type="button" data-v="nao" aria-pressed="false">😢 Não vou poder</button>
+      </div>
+    </div>
+    <div class="grupo" id="g-total" hidden>
+      <label>3. Quantas pessoas vêm no total? (contando você)</label>
+      <div class="contador">
+        <button type="button" id="menos" aria-label="Menos uma pessoa">−</button>
+        <output id="total" aria-live="polite">1</output>
+        <button type="button" id="mais" aria-label="Mais uma pessoa">+</button>
+      </div>
+      <p class="dica" id="dica-total">Só você</p>
+    </div>
+    <button type="submit" class="enviar">📲 Confirmar</button>
+    <p class="erro" id="erro" role="alert"></p>
+    <p class="dica">Ao tocar em Confirmar, o WhatsApp abre com a mensagem pronta. É só apertar enviar.</p>
+  </form>
+  <a class="voltar" href="../">← Ver o convite</a>
+</main>
+<script>
+{
+  const NUMERO = '5562999539898', CIDADE = 'Goiânia';
+  const $ = id => document.getElementById(id);
+  let vem = null, total = 1;
+  const pintar = () => {
+    $('total').textContent = total;
+    $('dica-total').textContent = total === 1 ? 'Só você' : 'Você + ' + (total - 1) + (total === 2 ? ' acompanhante' : ' acompanhantes');
+  };
+  document.querySelectorAll('.opcoes button').forEach(b => b.addEventListener('click', () => {
+    vem = b.dataset.v;
+    document.querySelectorAll('.opcoes button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    $('g-total').hidden = vem !== 'sim';
+    $('erro').textContent = '';
+  }));
+  $('menos').addEventListener('click', () => { if (total > 1) total--; pintar(); });
+  $('mais').addEventListener('click', () => { if (total < 20) total++; pintar(); });
+  $('f').addEventListener('submit', e => {
+    e.preventDefault();
+    const nome = $('nome').value.trim();
+    if (!nome) { $('erro').textContent = 'Escreva seu nome no item 1.'; $('nome').focus(); return; }
+    if (!vem) { $('erro').textContent = 'Toque em "Sim, eu vou!" ou "Não vou poder".'; return; }
+    const msg = vem === 'sim'
+      ? `✅ Confirmo presença no chá da Elô em ${CIDADE}!\nNome: ${nome}\nTotal de pessoas: ${total}` + (total > 1 ? ` (eu + ${total - 1})` : '')
+      : `😢 Não vou poder ir ao chá da Elô em ${CIDADE}.\nNome: ${nome}\nMuito amor para vocês! 💕`;
+    location.href = 'https://wa.me/' + NUMERO + '?text=' + encodeURIComponent(msg);
+  });
+  pintar();
+}
+</script>
+</body>
+</html>
